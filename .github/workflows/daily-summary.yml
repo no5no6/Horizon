@@ -1,0 +1,111 @@
+name: Daily Horizon Summary
+
+on:
+  schedule:
+    # GitHub Actions cron uses UTC:
+    # 00:30 UTC = 08:30 Asia/Shanghai (早报)
+    # 12:30 UTC = 20:30 Asia/Shanghai (晚报)
+    - cron: '30 0,12 * * *'
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: '抓取最近多少小时的内容'
+        required: false
+        default: '12'
+      edition:
+        description: '刊次标识（auto 按北京时间自动区分早报/晚报）'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+
+concurrency:
+  group: horizon-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  daily-summary:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.11.26"
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Restore digest history for history_search
+        uses: actions/cache@v4
+        with:
+          path: data/summaries
+          key: horizon-summaries-${{ github.run_id }}
+          restore-keys: |
+            horizon-summaries-
+
+      - name: Resolve GitHub Pages URL and configure Jekyll site
+        run: |
+          OWNER_LOWER=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO_NAME="${{ github.event.repository.name }}"
+          REPO_LOWER=$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')
+          SITE_ORIGIN="https://${OWNER_LOWER}.github.io"
+          if [ "$REPO_LOWER" = "${OWNER_LOWER}.github.io" ]; then
+            BASE_PATH=""
+          else
+            BASE_PATH="/${REPO_NAME}"
+          fi
+          echo "HORIZON_PAGES_BASE_URL=${SITE_ORIGIN}${BASE_PATH}" >> "$GITHUB_ENV"
+          sed -i -E "s|^url:.*|url: \"${SITE_ORIGIN}\"|" docs/_config.yml
+          sed -i -E "s|^baseurl:.*|baseurl: \"${BASE_PATH}\"|" docs/_config.yml
+
+      - name: Prepare GitHub Actions config
+        run: cp data/config.github.json data/config.json
+
+      - name: Run Horizon (12h window, morning/evening edition)
+        env:
+          HORIZON_TIMEZONE: Asia/Shanghai
+          MINIMAX_API_KEY: ${{ secrets.MINIMAX_API_KEY }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HORIZON_WEBHOOK_URL: ${{ secrets.HORIZON_WEBHOOK_URL }}
+        run: |
+          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            export HORIZON_WEBHOOK_URL="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage"
+          fi
+          HOURS="${{ inputs.hours || '12' }}"
+          EDITION="${{ inputs.edition || 'auto' }}"
+          uv run --locked horizon --hours "$HOURS" --edition "$EDITION"
+
+      - name: Set current Beijing timestamp for commit message
+        run: echo "STAMP=$(TZ=Asia/Shanghai date +'%Y-%m-%d %H:%M')" >> "$GITHUB_ENV"
+
+      - name: Prepare monthly language indexes
+        run: bash scripts/pages-language-index.sh --include-published
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          keep_files: true
+          commit_message: "📝 Horizon Digest: ${{ env.STAMP }}"
+          publish_branch: gh-pages
+          enable_jekyll: true

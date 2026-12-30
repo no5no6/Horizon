@@ -1,0 +1,55 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', 'skills/horizon/**', 'LICENSE', 'scripts/pages-language-index.sh', '.github/workflows/deploy-docs.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: horizon-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Configure Jekyll site origin for current repository
+        run: |
+          OWNER_LOWER=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          REPO_NAME="${{ github.event.repository.name }}"
+          REPO_LOWER=$(printf '%s' "$REPO_NAME" | tr '[:upper:]' '[:lower:]')
+          SITE_ORIGIN="https://${OWNER_LOWER}.github.io"
+          if [ "$REPO_LOWER" = "${OWNER_LOWER}.github.io" ]; then
+            BASE_PATH=""
+          else
+            BASE_PATH="/${REPO_NAME}"
+          fi
+          sed -i -E "s|^url:.*|url: \"${SITE_ORIGIN}\"|" docs/_config.yml
+          sed -i -E "s|^baseurl:.*|baseurl: \"${BASE_PATH}\"|" docs/_config.yml
+
+      - name: Package Horizon skill
+        run: |
+          mkdir -p docs/downloads
+          git archive --format=zip --prefix=horizon/ --add-file=LICENSE \
+            --output=docs/downloads/horizon-skill.zip HEAD:skills/horizon
+
+      - name: Prepare monthly language indexes
+        run: bash scripts/pages-language-index.sh --include-published
+
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          keep_files: true
+          publish_branch: gh-pages
+          enable_jekyll: true

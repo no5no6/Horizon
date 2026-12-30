@@ -1,0 +1,489 @@
+{
+  "ai": {
+    "models": [
+      {
+        "provider": "minimax",
+        "model": "MiniMax-M4",
+        "base_url": "https://api.minimaxi.com/v1",
+        "api_key_env": "MINIMAX_API_KEY"
+      },
+      {
+        "provider": "minimax",
+        "model": "MiniMax-M3.1-Flash",
+        "base_url": "https://api.minimaxi.com/v1",
+        "api_key_env": "MINIMAX_API_KEY"
+      }
+    ],
+    "temperature": 0.3,
+    "max_tokens": 16384,
+    "throttle_sec": 0,
+    "analysis_concurrency": 12,
+    "enrichment_concurrency": 10,
+    "languages": [
+      "zh"
+    ]
+  },
+  "processing": {
+    "profiles_dir": "custom_profiles",
+    "default_profile": "taste-radar",
+    "profile_settings": {
+      "taste-radar": {
+        "threshold": 6.2,
+        "topic_dedup": true
+      },
+      "crypto-radar": {
+        "threshold": 6.2,
+        "topic_dedup": true
+      },
+      "tech-blog": {
+        "threshold": 6.0,
+        "topic_dedup": false
+      }
+    }
+  },
+  "sources": {
+    "github": [
+      {
+        "type": "repo_releases",
+        "owner": "vuejs",
+        "repo": "core",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "vitejs",
+        "repo": "vite",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "anthropics",
+        "repo": "claude-code",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "ollama",
+        "repo": "ollama",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "repo_releases",
+        "owner": "langgenius",
+        "repo": "dify",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "trending",
+        "since": "daily",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "type": "trending",
+        "since": "daily",
+        "language": "typescript",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      }
+    ],
+    "hackernews": {
+      "enabled": true,
+      "fetch_top_stories": 30,
+      "min_score": 110,
+      "category": "fresh-gear",
+      "profile": "taste-radar"
+    },
+    "bluesky": {
+      "enabled": true,
+      "category": "fresh-gear",
+      "users": [
+        {
+          "handle": "evanyou.me",
+          "enabled": true,
+          "fetch_limit": 10,
+          "exclude_replies": true,
+          "exclude_reposts": false,
+          "profile": "taste-radar"
+        },
+        {
+          "handle": "antfu.me",
+          "enabled": true,
+          "fetch_limit": 10,
+          "exclude_replies": true,
+          "exclude_reposts": false,
+          "profile": "taste-radar"
+        }
+      ],
+      "keywords": []
+    },
+    "rss": [
+      {
+        "name": "OpenAI Official News",
+        "url": "https://openai.com/news/rss.xml",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Hugging Face Blog",
+        "url": "https://huggingface.co/blog/feed.xml",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "量子位",
+        "url": "https://wechat2rss.xlab.app/feed/7131b577c61365cb47e81000738c10d872685908.xml",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "新智元",
+        "url": "https://wechat2rss.xlab.app/feed/ede30346413ea70dbef5d485ea5cbb95cca446e7.xml",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Simon Willison",
+        "url": "https://simonwillison.net/atom/everything/",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Latent Space",
+        "url": "https://www.latent.space/feed",
+        "enabled": true,
+        "category": "ai-new",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "反斗限免 (正版限免与羊毛)",
+        "url": "https://free.apprcn.com/feed/",
+        "enabled": true,
+        "category": "deals",
+        "profile": "taste-radar",
+        "content_extractor": "trafilatura"
+      },
+      {
+        "name": "V2EX 分享发现 (福利/新工具)",
+        "url": "https://www.v2ex.com/feed/share.xml",
+        "enabled": true,
+        "category": "deals",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "V2EX 好玩",
+        "url": "https://www.v2ex.com/feed/play.xml",
+        "enabled": true,
+        "category": "deals",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Cloudflare Blog",
+        "url": "https://blog.cloudflare.com/rss/",
+        "enabled": true,
+        "category": "deals",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "爱范儿 ifanr (大厂动作与酷硬件)",
+        "url": "https://www.ifanr.com/feed",
+        "enabled": true,
+        "category": "big-tech",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Techmeme (全球科技大事件)",
+        "url": "https://www.techmeme.com/feed.xml",
+        "enabled": true,
+        "category": "big-tech",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "TechCrunch",
+        "url": "https://techcrunch.com/feed/",
+        "enabled": true,
+        "category": "big-tech",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Ars Technica",
+        "url": "https://feeds.arstechnica.com/arstechnica/index",
+        "enabled": true,
+        "category": "big-tech",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "WSJ Tech & Business",
+        "url": "https://feeds.a.dj.com/rss/RSSWSJD.xml",
+        "enabled": true,
+        "category": "big-tech",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "小众软件 Appinn (新鲜软件)",
+        "url": "https://feeds.appinn.com/appinns/",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "少数派 sspai (数码硬件与新工具)",
+        "url": "https://sspai.com/feed",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Engadget (全球酷玩新硬件)",
+        "url": "https://www.engadget.com/rss.xml",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "9to5Mac (苹果新品与软件)",
+        "url": "https://9to5mac.com/feed/",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "MacRumors",
+        "url": "https://feeds.macrumors.com/MacRumors-All",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Hackaday (极客脑洞硬件)",
+        "url": "https://hackaday.com/feed/",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "Product Hunt (每日新产品)",
+        "url": "https://www.producthunt.com/feed",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "V2EX 创造 (独立新作品)",
+        "url": "https://www.v2ex.com/feed/create.xml",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "JSer.info (前端生态更新)",
+        "url": "https://jser.info/rss/",
+        "enabled": true,
+        "category": "fresh-gear",
+        "profile": "taste-radar"
+      },
+      {
+        "name": "PANews (Web3深度快讯)",
+        "url": "https://www.panewslab.com/rss.xml",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      },
+      {
+        "name": "深潮 TechFlow",
+        "url": "https://www.techflowpost.com/rss.aspx",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      },
+      {
+        "name": "Odaily 星球日报",
+        "url": "https://rss.odaily.news/rss/newsflash",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      },
+      {
+        "name": "Decrypt (AI & Web3)",
+        "url": "https://decrypt.co/feed",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      },
+      {
+        "name": "The Block",
+        "url": "https://www.theblock.co/rss.xml",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      },
+      {
+        "name": "Cointelegraph",
+        "url": "https://cointelegraph.com/rss",
+        "enabled": true,
+        "category": "crypto",
+        "profile": "crypto-radar"
+      }
+    ],
+    "reddit": {
+      "enabled": false,
+      "subreddits": [],
+      "users": [],
+      "fetch_comments": 0
+    },
+    "telegram": {
+      "enabled": true,
+      "channels": [
+        {
+          "channel": "xhqcankao",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "big-tech",
+          "profile": "taste-radar"
+        },
+        {
+          "channel": "zaihuapd",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "big-tech",
+          "profile": "taste-radar"
+        },
+        {
+          "channel": "appinnfeed",
+          "enabled": true,
+          "fetch_limit": 20,
+          "category": "fresh-gear",
+          "profile": "taste-radar"
+        },
+        {
+          "channel": "binance_announcements",
+          "enabled": true,
+          "fetch_limit": 15,
+          "category": "crypto",
+          "profile": "crypto-radar"
+        },
+        {
+          "channel": "TechFlowDaily",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "crypto",
+          "profile": "crypto-radar"
+        },
+        {
+          "channel": "Odaily_News",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "crypto",
+          "profile": "crypto-radar"
+        },
+        {
+          "channel": "theblockbeats",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "crypto",
+          "profile": "crypto-radar"
+        },
+        {
+          "channel": "ForesightNews",
+          "enabled": true,
+          "fetch_limit": 25,
+          "category": "crypto",
+          "profile": "crypto-radar"
+        }
+      ]
+    },
+    "google_news": {
+      "enabled": true,
+      "query": "(\"new model\" OR \"free tier\" OR \"free credits\" OR launch OR hardware OR unveil) (OpenAI OR Anthropic OR Google OR Apple OR Tesla OR NVIDIA OR DeepSeek OR MiniMax OR Cursor)",
+      "language": "en",
+      "country": "US",
+      "max_results": 25,
+      "category": "ai-new",
+      "profile": "taste-radar"
+    }
+  },
+  "collection": {
+    "time_window_hours": 12
+  },
+  "digest": {
+    "max_items": 48,
+    "profile_order": [
+      "taste-radar",
+      "crypto-radar",
+      "tech-blog"
+    ],
+    "category_groups": {
+      "ai-new": {
+        "name": "🤖 AI 新模型与黑科技",
+        "limit": 11,
+        "categories": [
+          "ai-new"
+        ]
+      },
+      "deals": {
+        "name": "🎁 福利与限免羊毛",
+        "limit": 8,
+        "categories": [
+          "deals"
+        ]
+      },
+      "big-tech": {
+        "name": "🚀 大厂创新与大动作",
+        "limit": 11,
+        "categories": [
+          "big-tech"
+        ]
+      },
+      "fresh-gear": {
+        "name": "✨ 新鲜硬件与酷软",
+        "limit": 11,
+        "categories": [
+          "fresh-gear"
+        ]
+      },
+      "crypto": {
+        "name": "🪙 B圈与 Web3 热点",
+        "limit": 11,
+        "categories": [
+          "crypto"
+        ]
+      }
+    },
+    "default_group": "other",
+    "default_group_limit": 4
+  },
+  "webhook": {
+    "enabled": true,
+    "url_env": "HORIZON_WEBHOOK_URL",
+    "delivery": "summary",
+    "overview_position": "last",
+    "platform": "telegram",
+    "layout": "markdown",
+    "fallback_layout": "markdown",
+    "languages": [
+      "zh"
+    ],
+    "published_url": "${HORIZON_PAGES_BASE_URL}/#{year}/#{month}/#{day}/#{post_slug}-#{language}.html",
+    "request_body": {
+      "chat_id": "${TELEGRAM_CHAT_ID}"
+    },
+    "headers": ""
+  }
+}
